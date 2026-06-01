@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: CountryBorderPath
+  main:
+    web-application-type: servlet
+    banner-mode: off
+  threads:
+    virtual:
+      enabled: true
+  jackson:
+    default-property-inclusion: non_empty
+  datasource:
+    url: jdbc:${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+app:
+  countries:
+    data-url: https://raw.githubusercontent.com/mledoze/countries/master/countries.json

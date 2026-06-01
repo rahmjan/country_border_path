@@ -1,0 +1,31 @@
+@host = http://localhost:8080
+
+### 1. Download the latest countries dataset into the DB
+POST {{host}}/countries/import
+
+### 2. Build the search graph and atomically swap it in
+POST {{host}}/countries/graph/rebuild
+
+### 3. Land route Czech Republic -> Italy (expected: ["CZE","AUT","ITA"])
+GET {{host}}/routing/CZE/ITA
+
+### 4. Same origin and destination (trivial route)
+GET {{host}}/routing/CZE/CZE
+
+### 5. No land route — Czech Republic -> Australia (island) => HTTP 400
+GET {{host}}/routing/CZE/AUS
+
+### 6. Unknown country code => HTTP 400
+GET {{host}}/routing/CZE/XXX
+
+### 7. Long one Portugal -> Malaysia (expected: ["PRT","ESP","FRA","DEU","POL","RUS","CHN","MMR","THA","MYS"])
+GET {{host}}/routing/PRT/MYS
+
+### 8. Long two Portugal -> South Africa (expected: ["PRT","ESP","MAR","DZA","LBY","TCD","CAF","COD","AGO","NAM","ZAF"])
+GET {{host}}/routing/PRT/ZAF
+
+### 9. Routing before the graph is built => HTTP 409
+GET {{host}}/routing/CZE/ITA
+
+### Liveness / readiness
+GET {{host}}/actuator/health
